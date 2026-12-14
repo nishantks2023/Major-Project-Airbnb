@@ -1,0 +1,105 @@
+<%- layout("layouts/boilerplate") %>
+
+<%
+  const bookingCode = String(booking._id).slice(-8).toUpperCase();
+  const q =
+    "pa=" + encodeURIComponent(upiId) +
+    "&pn=" + encodeURIComponent(merchantName) +
+    "&am=" + booking.total.toFixed(2) +
+    "&cu=INR&tn=" + encodeURIComponent("Booking " + bookingCode);
+  const upiLink = "upi://pay?" + q;
+%>
+
+<div class="row mt-3">
+  <div class="col-12 col-md-8 col-lg-6 offset-md-2 offset-lg-3">
+    <h3>Pay for your booking</h3>
+
+    <div class="card p-3 mb-3">
+      <h5><%= booking.listing.title %></h5>
+      <p class="mb-1"><%= booking.nights %> night(s), GST included</p>
+      <h4 class="mb-0">Pay: &#8377; <%= booking.total.toLocaleString("en-IN") %></h4>
+      <small class="text-muted">Complete payment within 15 minutes.</small>
+    </div>
+
+    <% if (!upiId) { %>
+      <div class="alert alert-warning">MERCHANT_UPI_ID is not verifiy</div>
+    <% } %>
+
+    <p class="mb-2"><b>Choose payment process</b></p>
+
+    <div class="d-grid gap-2 mb-3">
+      <a class="btn btn-outline-dark pay-app" data-app="PhonePe" href="phonepe://pay?<%= q %>">PhonePe</a>
+      <a class="btn btn-outline-dark pay-app" data-app="Paytm" href="paytmmp://pay?<%= q %>">Paytm</a>
+      <a class="btn btn-outline-dark pay-app" data-app="Google Pay" href="tez://upi/pay?<%= q %>">Google Pay</a>
+      <a class="btn btn-outline-dark pay-app" data-app="Navi" href="upi://pay?<%= q %>">Navi / Other UPI app</a>
+      <button type="button" class="btn btn-outline-dark" id="qrBtn">Pay with QR code</button>
+    </div>
+
+    <div id="notice" class="alert alert-info" style="display: none"></div>
+
+    <div id="qrBox" class="card p-3 mb-3 text-center" style="display: none">
+      <p class="mb-2"><b>Scan with any UPI app</b></p>
+      <div id="qrcode" class="d-flex justify-content-center mb-2"></div>
+      <p class="mb-0 small text-muted">
+        Scan with PhonePe, Paytm, Google Pay or any UPI app.
+        Amount: &#8377; <%= booking.total.toLocaleString("en-IN") %>
+      </p>
+    </div>
+
+    <p class="text-muted small">
+      After paying, click "I have paid". If you do not want to pay, click "Cancel payment".
+    </p>
+
+    <form method="POST" action="/bookings/<%= booking._id %>/pay/success" class="d-inline">
+      <input type="hidden" name="app" id="appName" value="" />
+      <button class="btn btn-success">I have paid</button>
+    </form>
+    <form method="POST" action="/bookings/<%= booking._id %>/pay/cancel" class="d-inline"
+      onsubmit="return confirm('Cancel payment?')">
+      <button class="btn btn-outline-danger">Cancel payment</button>
+    </form>
+  </div>
+</div>
+
+<div id="payData" data-upi="<%= upiLink %>" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  const upiLink = document.getElementById("payData").dataset.upi;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const appName = document.getElementById("appName");
+  const qrBox = document.getElementById("qrBox");
+  const notice = document.getElementById("notice");
+  let qrMade = false;
+
+  function showQR() {
+    qrBox.style.display = "block";
+    if (!qrMade) {
+      new QRCode(document.getElementById("qrcode"), {
+        text: upiLink,
+        width: 220,
+        height: 220,
+      });
+      qrMade = true;
+    }
+    qrBox.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  document.getElementById("qrBtn").addEventListener("click", () => {
+    appName.value = "QR code";
+    showQR();
+  });
+
+  document.querySelectorAll(".pay-app").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      appName.value = a.dataset.app;
+      if (!isMobile) {
+        e.preventDefault();
+        notice.textContent =
+          "Apps cannot open on a laptop. Scan the QR code below with your phone to pay.";
+        notice.style.display = "block";
+        showQR();
+      }
+    });
+  });
+</script>

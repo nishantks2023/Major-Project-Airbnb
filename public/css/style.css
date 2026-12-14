@@ -1,0 +1,316 @@
+body {
+    font-family: "Plus Jakarta Sans", sans-serif !important;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+  }
+  
+  .container {
+    flex: 1;
+  }
+  
+  /* ---------- Navbar ---------- */
+  .navbar {
+    min-height: 5rem;
+    background-color: white;
+  }
+  
+  .fa-compass {
+    color: #fe424d;
+    font-size: 2rem;
+  }
+  
+  .nav-link {
+    color: #222222 !important;
+  }
+  
+  .search-btn {
+    background-color: #fe424d;
+    color: white;
+    border-radius: 20px;
+    padding: 0 1rem;
+    white-space: nowrap;
+  }
+  
+  .search-btn:hover {
+    background-color: #fe424d;
+    color: white;
+  }
+  
+  .search-btn i {
+    display: inline;
+    margin-right: 0.5rem;
+  }
+  
+  .search-input {
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-size: 1rem;
+  }
+  
+  /* ---------- Footer ---------- */
+  .f-info-links a {
+    text-decoration: none;
+    color: #222222;
+    margin: 0 0.5rem;
+  }
+  
+  .f-info-links a:hover {
+    text-decoration: underline;
+  }
+  
+  .f-info-links,
+  .f-info-social,
+  .f-info-brand {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .f-info-social i {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+  }
+  
+  .f-info {
+    text-align: center;
+    min-height: 8rem;
+    background-color: #ebebeb;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: space-evenly;
+    padding: 1rem;
+  }
+  
+  /* ---------- Cards ---------- */
+  .listing-card {
+    border: none !important;
+    margin-bottom: 2rem;
+  }
+  
+  .card-img-top {
+    border-radius: 1rem !important;
+    width: 100% !important;
+    object-fit: cover !important;
+  }
+  
+  .card-body {
+    padding: 0 !important;
+  }
+  
+  .review-card .card-body {
+    padding: 1rem !important;
+  }
+  
+  .listing-link {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .index-img {
+    height: 20rem;
+  }
+  
+  .card-img-overlay {
+    opacity: 0;
+  }
+  
+  .card-img-overlay:hover {
+    opacity: 0.2;
+    background-color: white;
+  }
+  
+  /* ---------- Buttons ---------- */
+  .add-btn,
+  .edit-btn {
+    background-color: #fe424d !important;
+    border: none !important;
+  }
+  
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  /* ---------- Show page ---------- */
+  .show-card {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  
+  .show-img {
+    width: 100%;
+    height: 30vh;
+    object-fit: cover;
+  }
+  
+  #map {
+    height: 400px;
+    width: 100%;
+    border-radius: 1rem;
+  }
+  
+  /* ---------- Filters ---------- */
+  #filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  
+  .filter {
+    text-align: center;
+    margin-right: 2rem;
+    margin-top: 2rem;
+    opacity: 0.7;
+    text-decoration: none;
+    color: #222222;
+    white-space: nowrap;
+  }
+  
+  .filter:hover,
+  .filter.active {
+    opacity: 1;
+    cursor: pointer;
+  }
+  
+  .filter.active {
+    border-bottom: 2px solid #222222;
+  }
+  
+  .filter p {
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+  }
+  
+  .taxInfo {
+    display: none;
+  }
+  
+  .tax-toggle {
+    border: 2px solid black;
+    border-radius: 1rem;
+    height: 3.2rem;
+    padding: 1rem;
+    margin-left: auto;
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+  }
+  
+  .tax-toggle .form-check {
+    margin: 0;
+  }
+  
+  /* ================= RESPONSIVE ================= */
+  
+  /* Large tablets / small laptops */
+  @media (max-width: 992px) {
+    .search-wrap {
+      width: 100%;
+    }
+  
+    .search-wrap form {
+      width: 100%;
+    }
+  
+    .search-input {
+      width: 100%;
+    }
+  
+    .tax-toggle {
+      margin-left: 0;
+    }
+  }
+  
+  /* Tablets */
+  @media (max-width: 768px) {
+    .navbar {
+      min-height: auto;
+      padding: 0.75rem;
+    }
+  
+    .listing-card {
+      margin-bottom: 1.5rem;
+    }
+  
+    .index-img {
+      height: 16rem;
+    }
+  
+    .show-img {
+      height: 250px;
+    }
+  
+    #map {
+      height: 300px;
+    }
+  
+    /* filter icons ek line me, side scroll */
+    #filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      -webkit-overflow-scrolling: touch;
+    }
+  
+    #filters::-webkit-scrollbar {
+      display: none;
+    }
+  
+    .filter {
+      margin-right: 1.5rem;
+      flex: 0 0 auto;
+    }
+  
+    .tax-toggle {
+      flex: 0 0 auto;
+      margin-left: 1rem;
+      white-space: nowrap;
+    }
+  
+    .btns {
+      flex-direction: column;
+    }
+  
+    .btns .btn,
+    .btns form,
+    .btns form button {
+      width: 100%;
+    }
+  }
+  
+  /* Phones */
+  @media (max-width: 480px) {
+    .f-info {
+      padding: 1.5rem 0.5rem;
+    }
+  
+    .fa-compass {
+      font-size: 1.6rem;
+    }
+  
+    .index-img {
+      height: 14rem;
+    }
+  
+    .show-img {
+      height: 200px;
+    }
+  
+    #map {
+      height: 250px;
+    }
+  
+    h1 {
+      font-size: 1.6rem;
+    }
+  
+    h3 {
+      font-size: 1.3rem;
+    }
+  }

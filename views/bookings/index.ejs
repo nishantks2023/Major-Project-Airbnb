@@ -1,0 +1,55 @@
+<%- layout("layouts/boilerplate") %>
+
+<div class="row mt-3">
+  <div class="col-12 col-md-10 col-lg-8 offset-md-1 offset-lg-2">
+    <h3>My Bookings</h3>
+
+    <!-- Filter bar -->
+    <div class="booking-tabs d-flex flex-wrap gap-2 my-3">
+      <a href="/bookings" class="btn btn-sm <%= active === 'all' ? 'btn-dark' : 'btn-outline-dark' %>">
+        All Bookings <span class="badge text-bg-light"><%= counts.all %></span>
+      </a>
+      <a href="/bookings?status=confirmed" class="btn btn-sm <%= active === 'confirmed' ? 'btn-success' : 'btn-outline-success' %>">
+        Confirmed <span class="badge text-bg-light"><%= counts.confirmed %></span>
+      </a>
+      <a href="/bookings?status=cancelled" class="btn btn-sm <%= active === 'cancelled' ? 'btn-secondary' : 'btn-outline-secondary' %>">
+        Cancelled <span class="badge text-bg-light"><%= counts.cancelled %></span>
+      </a>
+      <a href="/bookings?status=pending" class="btn btn-sm <%= active === 'pending' ? 'btn-warning' : 'btn-outline-warning' %>">
+        Pending <span class="badge text-bg-light"><%= counts.pending %></span>
+      </a>
+    </div>
+
+    <% if (bookings.length === 0) { %>
+      <p class="text-muted mt-3">
+        <% if (active === 'all') { %>You have no bookings yet.
+        <% } else if (active === 'confirmed') { %>No confirmed bookings.
+        <% } else if (active === 'cancelled') { %>No cancelled bookings.
+        <% } else { %>No pending bookings.<% } %>
+      </p>
+      <a href="/listings" class="btn btn-dark add-btn">Explore stays</a>
+    <% } %>
+
+    <% for (let b of bookings) { %>
+      <div class="card p-3 mt-3">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <h5 class="mb-1"><%= b.listing ? b.listing.title : "Listing removed" %></h5>
+          <span class="badge align-self-start <%= b.status === 'Confirmed' ? 'text-bg-success' : b.status === 'Pending Payment' ? 'text-bg-warning' : 'text-bg-secondary' %>"><%= b.status %></span>
+        </div>
+        <p class="mb-1">
+          <%= new Date(b.checkIn).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) %>
+          to
+          <%= new Date(b.checkOut).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) %>
+          (<%= b.nights %> night<%= b.nights > 1 ? "s" : "" %>)
+        </p>
+        <p class="mb-2"><b>Total: &#8377; <%= b.total.toLocaleString("en-IN") %></b></p>
+        <div>
+          <a href="/bookings/<%= b._id %>" class="btn btn-sm btn-dark">View details</a>
+          <% if (b.status === "Pending Payment") { %>
+            <a href="/bookings/<%= b._id %>/pay" class="btn btn-sm btn-outline-dark">Pay now</a>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>

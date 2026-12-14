@@ -1,0 +1,183 @@
+<%- layout("layouts/boilerplate") %>
+
+<%
+  const bookedData = bookedRanges.map((r) => ({
+    in: new Date(r.checkIn).toISOString().slice(0, 10),
+    out: new Date(r.checkOut).toISOString().slice(0, 10),
+  }));
+%>
+
+<div class="row mt-3">
+  <div class="col-12 col-lg-10 offset-lg-1">
+    <h3>Book: <%= listing.title %></h3>
+
+    <div class="row g-4 mt-1">
+      <div class="col-12 col-md-7">
+        <form
+          id="bookForm"
+          action="/listings/<%= listing._id %>/book"
+          method="POST"
+          class="needs-validation"
+          novalidate
+          data-price="<%= listing.price %>"
+          data-booked="<%= JSON.stringify(bookedData) %>"
+        >
+          <div class="row">
+            <div class="mb-3 col-6">
+              <label for="checkIn" class="form-label">Check-in</label>
+              <input id="checkIn" name="booking[checkIn]" type="date" class="form-control" required />
+              <div class="invalid-feedback">Select check-in date</div>
+            </div>
+            <div class="mb-3 col-6">
+              <label for="checkOut" class="form-label">Check-out</label>
+              <input id="checkOut" name="booking[checkOut]" type="date" class="form-control" required />
+              <div class="invalid-feedback">Select check-out date</div>
+            </div>
+          </div>
+          <div id="dateWarn" class="text-danger small mb-3" style="display: none"></div>
+
+          <div class="mb-3">
+            <label for="guests" class="form-label">Guests</label>
+            <input id="guests" name="booking[guests]" type="number" min="1" max="10" value="1" class="form-control" required />
+            <div class="invalid-feedback">Guests must be between 1 and 10</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="guestName" class="form-label">Guest name</label>
+            <input id="guestName" name="booking[guestName]" type="text" value="<%= currUser.username %>" class="form-control" required />
+            <div class="invalid-feedback">Please enter name</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="phone" class="form-label">Phone number</label>
+            <input id="phone" name="booking[phone]" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digit number" class="form-control" required />
+            <div class="invalid-feedback">Enter a 10 digit phone number</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="paymentMethod" class="form-label">Payment</label>
+            <select id="paymentMethod" name="booking[paymentMethod]" class="form-select">
+              <option value="Online">Pay online</option>
+              <option value="Pay at property">Pay offline</option>
+            </select>
+            <div id="onlineHint" class="form-text" style="display: none">
+              Next step: payment page. Dates are held for 15 minutes. Pay with an app or a QR code.
+            </div>
+          </div>
+
+          <button id="submitBtn" class="btn btn-dark add-btn">Confirm Booking</button>
+          <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark">Back</a>
+        </form>
+      </div>
+
+      <div class="col-12 col-md-5">
+        <div class="card p-3">
+          <img src="<%= listing.image.url %>" class="card-img-top mb-3" style="height: 12rem" alt="listing" />
+          <h5><%= listing.title %></h5>
+          <p class="mb-2"><%= listing.location %>, <%= listing.country %></p>
+          <p class="mb-2">&#8377; <%= listing.price.toLocaleString("en-IN") %> /night</p>
+
+          <div id="summary" style="display: none">
+            <hr />
+            <div class="d-flex justify-content-between"><span id="sumLabel"></span><span id="sumSub"></span></div>
+            <div class="d-flex justify-content-between"><span>GST (18%)</span><span id="sumGst"></span></div>
+            <hr />
+            <div class="d-flex justify-content-between"><b>Total</b><b id="sumTotal"></b></div>
+          </div>
+
+          <% if (bookedRanges.length) { %>
+            <hr />
+            <p class="mb-1"><b>Already booked dates</b></p>
+            <ul class="mb-0 small">
+              <% for (let r of bookedRanges) { %>
+                <li>
+                  <%= new Date(r.checkIn).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) %>
+                  to
+                  <%= new Date(r.checkOut).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) %>
+                </li>
+              <% } %>
+            </ul>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const bookForm = document.getElementById("bookForm");
+  const price = Number(bookForm.dataset.price);
+  const booked = JSON.parse(bookForm.dataset.booked || "[]");
+
+  const inEl = document.getElementById("checkIn");
+  const outEl = document.getElementById("checkOut");
+  const box = document.getElementById("summary");
+  const warn = document.getElementById("dateWarn");
+  const payEl = document.getElementById("paymentMethod");
+  const hint = document.getElementById("onlineHint");
+  const btn = document.getElementById("submitBtn");
+  const fmt = (n) => "\u20B9 " + n.toLocaleString("en-IN");
+
+  function localISO(d) {
+    const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return z.toISOString().slice(0, 10);
+  }
+  inEl.min = localISO(new Date());
+
+  function clashes(a, b) {
+    return booked.some((r) => a < r.out && b > r.in);
+  }
+
+  function update() {
+    warn.style.display = "none";
+    btn.disabled = false;
+
+    if (inEl.value) {
+      const next = new Date(inEl.value + "T00:00:00");
+      next.setDate(next.getDate() + 1);
+      outEl.min = localISO(next);
+      if (outEl.value && outEl.value <= inEl.value) outEl.value = "";
+    }
+
+    if (!inEl.value || !outEl.value) {
+      box.style.display = "none";
+      return;
+    }
+
+    const nights = Math.round(
+      (new Date(outEl.value) - new Date(inEl.value)) / 86400000
+    );
+    if (!(nights > 0)) {
+      box.style.display = "none";
+      return;
+    }
+
+    if (clashes(inEl.value, outEl.value)) {
+      warn.textContent = "These dates are already booked. Please choose other dates.";
+      warn.style.display = "block";
+      btn.disabled = true;
+      box.style.display = "none";
+      return;
+    }
+
+    const sub = price * nights;
+    const gst = Math.round(sub * 0.18);
+    document.getElementById("sumLabel").textContent =
+      fmt(price) + " x " + nights + " night(s)";
+    document.getElementById("sumSub").textContent = fmt(sub);
+    document.getElementById("sumGst").textContent = fmt(gst);
+    document.getElementById("sumTotal").textContent = fmt(sub + gst);
+    box.style.display = "block";
+  }
+
+  function updatePay() {
+    const online = payEl.value === "Online";
+    hint.style.display = online ? "block" : "none";
+    btn.textContent = online ? "Continue to Payment" : "Confirm Booking";
+  }
+
+  inEl.addEventListener("change", update);
+  outEl.addEventListener("change", update);
+  payEl.addEventListener("change", updatePay);
+  updatePay();
+</script>
